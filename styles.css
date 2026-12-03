@@ -1,0 +1,88 @@
+/* ========================================
+   THEME VARIABLES (Dark Default)
+   ======================================== */
+:root {
+    --rx-black-rgb: 7 7 10;
+    --rx-dark-rgb: 13 13 19;
+    --rx-card-rgb: 20 20 29;
+    --rx-cardHover-rgb: 26 26 38;
+    --rx-gold-rgb: 245 185 53;
+    --rx-goldLight-rgb: 253 230 138;
+    --rx-goldDark-rgb: 180 83 9;
+    --rx-red-rgb: 158 27 27;
+    --rx-redBright-rgb: 220 38 38;
+    --rx-navy-rgb: 15 23 42;
+    --rx-grid-color: rgba(245, 185, 53, 0.08);
+}
+
+[data-theme="light"] {
+    --rx-black-rgb: 248 249 252;
+    --rx-dark-rgb: 238 240 245;
+    --rx-card-rgb: 255 255 255;
+    --rx-cardHover-rgb: 245 246 249;
+    --rx-gold-rgb: 217 119 6;
+    --rx-goldLight-rgb: 245 158 11;
+    --rx-goldDark-rgb: 154 52 18;
+    --rx-red-rgb: 185 28 28;
+    --rx-redBright-rgb: 220 38 38;
+    --rx-navy-rgb: 232 236 245;
+    --rx-grid-color: rgba(217, 119, 6, 0.06);
+}
+
+.bg-grid-pattern {
+    background-image: radial-gradient(var(--rx-grid-color) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+.gold-glow {
+    box-shadow: 0 0 35px -8px rgba(245, 185, 53, 0.35);
+}
+[data-theme="light"] .gold-glow {
+    box-shadow: 0 0 25px -8px rgba(217, 119, 6, 0.25);
+}
+
+.custom-scrollbar::-webkit-scrollbar { width: 7px; height: 7px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: rgb(var(--rx-black-rgb)); }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #272736; border-radius: 9999px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgb(var(--rx-gold-rgb)); }
+[data-theme="light"] .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; }
+
+/* Light Mode Overrides */
+[data-theme="light"] .text-white { color: #0f172a !important; }
+[data-theme="light"] .text-gray-50 { color: #111827 !important; }
+[data-theme="light"] .text-gray-100 { color: #111827 !important; }
+[data-theme="light"] .text-gray-200 { color: #1f2937 !important; }
+[data-theme="light"] .text-gray-300 { color: #374151 !important; }
+[data-theme="light"] .text-gray-400 { color: #4b5563 !important; }
+[data-theme="light"] .text-gray-500 { color: #6b7280 !important; }
+[data-theme="light"] .text-gray-600 { color: #9ca3af !important; }
+
+[data-theme="light"] .bg-white\/5 { background-color: rgba(0, 0, 0, 0.04) !important; }
+[data-theme="light"] .bg-white\/10 { background-color: rgba(0, 0, 0, 0.06) !important; }
+[data-theme="light"] .bg-white\/15 { background-color: rgba(0, 0, 0, 0.09) !important; }
+[data-theme="light"] .hover\:bg-white\/5:hover { background-color: rgba(0, 0, 0, 0.04) !important; }
+[data-theme="light"] .hover\:bg-white\/10:hover { background-color: rgba(0, 0, 0, 0.06) !important; }
+[data-theme="light"] .hover\:bg-white\/15:hover { background-color: rgba(0, 0, 0, 0.09) !important; }
+[data-theme="light"] .hover\:bg-white\/\[0\.02\]:hover { background-color: rgba(0, 0, 0, 0.02) !important; }
+
+[data-theme="light"] .border-white\/5 { border-color: rgba(0, 0, 0, 0.06) !important; }
+[data-theme="light"] .border-white\/10 { border-color: rgba(0, 0, 0, 0.09) !important; }
+[data-theme="light"] .border-white\/15 { border-color: rgba(0, 0, 0, 0.12) !important; }
+[data-theme="light"] .divide-white\/5 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(0, 0, 0, 0.06) !important; }
+[data-theme="light"] .divide-white\/10 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(0, 0, 0, 0.09) !important; }
+
+[data-theme="light"] .bg-black\/80 { background-color: rgba(255, 255, 255, 0.85) !important; }
+[data-theme="light"] .bg-black\/90 { background-color: rgba(255, 255, 255, 0.92) !important; }
+[data-theme="light"] .bg-black\/85 { background-color: rgba(15, 23, 42, 0.5) !important; }
+
+[data-theme="light"] #rank-modal,
+[data-theme="light"] #webhook-modal { background-color: rgba(15, 23, 42, 0.65) !important; }
+
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea { color: #0f172a; }
+
+[data-theme="light"] pre { color: #1f2937 !important; }
+[data-theme="light"] .text-rexift-black { color: #ffffff !important; }
+[data-theme="light"] #nav-home.bg-rexift-gold { color: #ffffff !important; }
+[data-theme="light"] code.bg-black { background-color: #f1f5f9 !important; color: #0f172a !important; }
