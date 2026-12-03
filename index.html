@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Rexift | Official Minecraft Network & Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Cinzel', 'serif'] },
+                    colors: {
+                        rexift: {
+                            black: 'rgb(var(--rx-black-rgb) / <alpha-value>)',
+                            dark: 'rgb(var(--rx-dark-rgb) / <alpha-value>)',
+                            card: 'rgb(var(--rx-card-rgb) / <alpha-value>)',
+                            cardHover: 'rgb(var(--rx-cardHover-rgb) / <alpha-value>)',
+                            gold: 'rgb(var(--rx-gold-rgb) / <alpha-value>)',
+                            goldLight: 'rgb(var(--rx-goldLight-rgb) / <alpha-value>)',
+                            goldDark: 'rgb(var(--rx-goldDark-rgb) / <alpha-value>)',
+                            red: 'rgb(var(--rx-red-rgb) / <alpha-value>)',
+                            redBright: 'rgb(var(--rx-redBright-rgb) / <alpha-value>)',
+                            navy: 'rgb(var(--rx-navy-rgb) / <alpha-value>)',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4.5s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: { '0%,100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-10px)' } },
+                        fadeIn: { '0%': { opacity: '0', transform: 'translateY(10px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-rexift-black bg-grid-pattern text-gray-100 font-sans antialiased selection:bg-rexift-gold selection:text-rexift-black min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- TOAST -->
+    <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[100] transform translate-y-28 opacity-0 transition-all duration-300 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+        <div class="bg-rexift-card border-2 border-rexift-gold text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-rexift-gold/20 flex items-center justify-center text-rexift-gold shrink-0">
+                <i id="toast-icon" class="fa-solid fa-check text-lg"></i>
+            </div>
+            <div class="min-w-0">
+                <p id="toast-title" class="font-bold text-sm text-rexift-gold truncate">Berhasil!</p>
+                <p id="toast-desc" class="text-xs text-gray-300 mt-0.5 leading-snug">Tindakan berhasil diproses.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHECKOUT -->
+    <div id="rank-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'rank-modal', closeRankModal)">
+        <div class="bg-rexift-card border-2 border-rexift-gold/60 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative animate-fade-in my-auto">
+            <button onclick="closeRankModal()" aria-label="Tutup" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-white/5 hover:bg-rexift-red text-gray-400 hover:text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3.5 mb-5 pr-8">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rexift-gold/25 to-amber-600/15 border border-rexift-gold/50 flex items-center justify-center text-rexift-gold shrink-0">
+                    <i class="fa-solid fa-crown text-xl"></i>
+                </div>
+                <div>
+                    <span id="modal-item-category" class="text-[11px] uppercase tracking-widest text-rexift-gold font-extrabold">Checkout Rank Store</span>
+                    <h3 id="modal-rank-name" class="font-display font-black text-xl sm:text-2xl text-white">RANK VIP</h3>
+                </div>
+            </div>
+            <div class="bg-rexift-black/80 border border-white/10 rounded-2xl p-4 mb-5 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Masa Aktif</p>
+                    <p id="modal-rank-duration" class="text-sm font-bold text-white mt-0.5">Permanen (Lifetime)</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Total Pembayaran</p>
+                    <p id="modal-rank-price" class="text-xl font-black text-rexift-gold mt-0.5">Rp 15.000</p>
+                </div>
+            </div>
+            <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-7">
+                        <label for="buyer-username" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Username Minecraft <span class="text-red-400">*</span></label>
+                        <input type="text" id="buyer-username" oninput="updateOrderPreview()" placeholder="Contoh: Zoqiev" class="w-full px-3.5 py-2.5 rounded-xl bg-rexift-black border border-white/15 focus:border-rexift-gold text-white text-sm outline-none">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label for="buyer-platform" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Platform</label>
+                        <select id="buyer-platform" onchange="updateOrderPreview()" class="w-full px-3 py-2.5 rounded-xl bg-rexift-black border border-white/15 focus:border-rexift-gold text-white text-sm outline-none">
+                            <option value="Java Edition (PC)">Java (PC)</option>
+                            <option value="Bedrock / MCPE (HP)">Bedrock (HP)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="buyer-payment" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Metode Pembayaran</label>
+                        <select id="buyer-payment" onchange="updateOrderPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-rexift-black border border-white/15 focus:border-rexift-gold text-white text-sm outline-none">
+                            <option value="QRIS (All E-Wallet & Bank)">QRIS (DANA/GoPay/OVO/Bank)</option>
+                            <option value="DANA">DANA Transfer</option>
+                            <option value="GoPay">GoPay Transfer</option>
+                            <option value="OVO">OVO Transfer</option>
+                            <option value="Pulsa">Pulsa (Telkomsel/XL/Indosat)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="buyer-note" class="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1.5">Catatan / Promo</label>
+                        <input type="text" id="buyer-note" oninput="updateOrderPreview()" placeholder="Opsional..." class="w-full px-3.5 py-2.5 rounded-xl bg-rexift-black border border-white/15 focus:border-rexift-gold text-white text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Pratinjau Pesan</span>
+                        <button type="button" onclick="copyCurrentOrderOnly()" class="text-[11px] font-bold text-rexift-gold hover:underline flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> Salin
+                        </button>
+                    </div>
+                    <pre id="order-live-preview" class="p-3 rounded-xl bg-rexift-black/90 border border-white/10 text-[11px] font-mono text-gray-300 whitespace-pre-wrap leading-relaxed max-h-32 overflow-y-auto custom-scrollbar"></pre>
+                </div>
+                <div class="pt-1">
+                    <button type="button" onclick="processOrder()" class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-rexift-gold to-amber-500 hover:from-yellow-300 hover:to-rexift-gold text-rexift-black font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-rexift-gold/25 active:scale-[0.99] transition-all">
+                        <i class="fa-solid fa-cart-shopping text-base"></i>
+                        <span>Beli Sekarang</span>
+                    </button>
+                </div>
+                <p class="text-[11px] text-center text-gray-400 pt-1">
+                    <i class="fa-solid fa-shield-check text-emerald-400 mr-1"></i>
+                    Order otomatis dicatat ke sistem server.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-40 bg-rexift-black/90 backdrop-blur-lg border-b border-rexift-gold/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <button onclick="navigateTo('home')" class="flex items-center gap-3 group focus:outline-none shrink-0">
+                    <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-black border border-rexift-gold/50 group-hover:border-rexift-gold transition-all shadow-lg shadow-rexift-gold/15">
+                        <img id="nav-logo" src="https://i.ibb.co.com/ZpynSKG1/IMG-20261105-WA0227.jpg" alt="Logo The Rexift" class="w-full h-full object-cover">
+                    </div>
+                    <div class="text-left">
+                        <span class="font-display font-black text-lg sm:text-xl tracking-wider bg-gradient-to-r from-rexift-goldLight via-rexift-gold to-amber-500 bg-clip-text text-transparent block">THE REXIFT</span>
+                        <span class="text-[10px] sm:text-[11px] uppercase tracking-widest text-gray-400 font-semibold block -mt-1">Minecraft Network</span>
+                    </div>
+                </button>
+
+                <nav class="hidden lg:flex items-center gap-1 bg-rexift-dark/95 p-1.5 rounded-2xl border border-white/10">
+                    <button onclick="navigateTo('home')" id="nav-home" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-rexift-gold text-rexift-black shadow-lg shadow-rexift-gold/20">
+                        <i class="fa-solid fa-house"></i> Beranda
+                    </button>
+                    <button onclick="navigateTo('store')" id="nav-store" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-rexift-gold"></i> Rank Store
+                    </button>
+                    <button onclick="navigateTo('guide')" id="nav-guide" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-book-skull"></i> Panduan
+                    </button>
+                    <button onclick="navigateTo('community')" id="nav-community" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-users"></i> Komunitas
+                    </button>
+                </nav>
+
+                <div class="hidden md:flex items-center gap-2.5 shrink-0">
+                    <button onclick="toggleTheme()" title="Ganti tema" class="px-3 py-2 rounded-xl bg-rexift-card border border-white/10 hover:border-rexift-gold text-rexift-gold transition-all">
+                        <i id="theme-toggle-icon" class="fa-solid fa-sun"></i>
+                    </button>
+                    <div class="px-3 py-2 rounded-xl bg-rexift-card border border-white/10 flex items-center gap-2 text-xs">
+                        <span id="nav-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="nav-player-count" class="font-bold text-gray-200">Memuat...</span>
+                    </div>
+                    <button onclick="copyServerIP()" class="group px-4 py-2.5 rounded-xl bg-gradient-to-r from-rexift-red to-rexift-redBright hover:from-red-700 hover:to-red-600 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-rexift-red/30 flex items-center gap-2 border border-red-400/20">
+                        <span class="font-mono">rexift-x.mcsh.gg</span>
+                        <i class="fa-regular fa-copy text-white/80 group-hover:text-white"></i>
+                    </button>
+                </div>
+
+                <div class="flex lg:hidden items-center gap-2">
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-rexift-card border border-white/10 text-rexift-gold">
+                        <i id="theme-toggle-icon-mob" class="fa-solid fa-sun"></i>
+                    </button>
+                    <button onclick="toggleMobileMenu()" aria-label="Menu" class="p-2.5 rounded-xl bg-rexift-card border border-rexift-gold/30 text-rexift-gold hover:bg-rexift-gold/10">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden bg-rexift-dark border-b border-rexift-gold/20 px-4 pt-2 pb-5 space-y-2">
+            <button onclick="navigateTo('home'); toggleMobileMenu();" id="mob-nav-home" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold bg-rexift-gold text-rexift-black flex items-center gap-3"><i class="fa-solid fa-house w-5"></i> Beranda</button>
+            <button onclick="navigateTo('store'); toggleMobileMenu();" id="mob-nav-store" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-gray-300 hover:bg-white/5 flex items-center gap-3"><i class="fa-solid fa-crown w-5 text-rexift-gold"></i> Rank Store</button>
+            <button onclick="navigateTo('guide'); toggleMobileMenu();" id="mob-nav-guide" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-gray-300 hover:bg-white/5 flex items-center gap-3"><i class="fa-solid fa-book-skull w-5"></i> Panduan & Rules</button>
+            <button onclick="navigateTo('community'); toggleMobileMenu();" id="mob-nav-community" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-gray-300 hover:bg-white/5 flex items-center gap-3"><i class="fa-solid fa-users w-5"></i> Komunitas & Tim</button>
+            <div class="pt-2 border-t border-white/10">
+                <button onclick="copyServerIP()" class="w-full py-3 px-4 rounded-xl bg-rexift-red text-white font-bold text-sm flex items-center justify-center gap-2"><i class="fa-regular fa-copy"></i> Salin IP: rexift-x.mcsh.gg</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+
+        <!-- ============ PAGE HOME ============ -->
+        <section id="page-home" class="page-section block animate-fade-in">
+            <div class="relative overflow-hidden pt-10 pb-16 lg:pt-14 lg:pb-24">
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-96 bg-rexift-gold/10 blur-[140px] rounded-full pointer-events-none"></div>
+                <div class="absolute bottom-0 right-0 w-96 h-96 bg-rexift-red/15 blur-[140px] rounded-full pointer-events-none"></div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full bg-rexift-navy/90 border border-rexift-gold/35 mb-7 shadow-lg">
+                            <span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span>
+                            <span id="hero-status-text" class="text-xs sm:text-sm font-extrabold text-emerald-400">SERVER READY</span>
+                            <span class="text-gray-600">|</span>
+                            <span id="hero-players-text" class="text-xs sm:text-sm font-semibold text-gray-200">Memeriksa status...</span>
+                            <span class="text-gray-600 hidden sm:inline">|</span>
+                            <span class="text-xs sm:text-sm font-bold text-rexift-gold hidden sm:inline">Java & Bedrock 1.8 – 1.21+</span>
+                        </div>
+                        <div class="relative mb-7 animate-float">
+                            <div class="absolute inset-0 bg-rexift-gold/30 blur-2xl rounded-full scale-90"></div>
+                            <div class="relative w-40 h-40 sm:w-52 sm:h-52 rounded-3xl overflow-hidden bg-black border-2 border-rexift-gold/80 gold-glow p-1">
+                                <img id="hero-emblem" src="https://i.ibb.co.com/ZpynSKG1/IMG-20261105-WA0227.jpg" alt="Emblem Resmi The Rexift" class="w-full h-full object-contain rounded-2xl">
+                            </div>
+                        </div>
+                        <h1 class="font-display font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight mb-4">
+                            <span class="bg-gradient-to-b from-rexift-goldLight via-rexift-gold to-amber-600 bg-clip-text text-transparent drop-shadow">THE REXIFT</span>
+                        </h1>
+                        <p class="max-w-2xl text-base sm:text-lg text-gray-300 leading-relaxed mb-9 px-2">
+                            Taklukkan alam liar, bangun kerajaan megah, dan jadilah legenda di <span class="text-rexift-gold font-semibold">The Rexift</span>. Server Minecraft Indonesia lintas platform (PC & HP) dengan fitur lengkap, anti-lag, dan komunitas solid!
+                        </p>
+                        <div class="w-full max-w-2xl bg-rexift-card/95 border border-rexift-gold/45 p-3.5 sm:p-4 rounded-2xl shadow-2xl mb-8">
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div class="flex items-center gap-3.5 px-2 py-1 w-full sm:w-auto justify-center sm:justify-start">
+                                    <div class="w-11 h-11 rounded-xl bg-rexift-navy border border-rexift-gold/30 flex items-center justify-center text-rexift-gold shrink-0">
+                                        <i class="fa-solid fa-server text-lg"></i>
+                                    </div>
+                                    <div class="text-left">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Server Address</p>
+                                            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">Port: 19132</span>
+                                        </div>
+                                        <p class="font-mono font-extrabold text-base sm:text-xl text-white tracking-wide">rexift-x.mcsh.gg</p>
+                                    </div>
+                                </div>
+                                <button onclick="copyServerIP()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-rexift-gold to-amber-500 hover:from-yellow-300 hover:to-rexift-gold text-rexift-black font-extrabold text-sm tracking-wide transition-all active:scale-95 shadow-lg shadow-rexift-gold/25 flex items-center justify-center gap-2">
+                                    <i class="fa-regular fa-copy text-base"></i>
+                                    <span>SALIN IP SERVER</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                            <button onclick="navigateTo('store')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-rexift-red to-rexift-redBright hover:from-red-700 hover:to-red-600 border border-red-400/30 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-rexift-red/30">
+                                <i class="fa-solid fa-crown text-rexift-gold"></i> Beli Rank & Store
+                            </button>
+                            <a href="https://discord.gg/7hXDawN7HH" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/20">
+                                <i class="fa-brands fa-discord text-base"></i> Discord Resmi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="border-y border-rexift-gold/20 bg-rexift-dark/90">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-center">
+                        <div class="p-3.5 rounded-2xl bg-rexift-card/70 border border-white/5">
+                            <p class="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Platform</p>
+                            <p class="text-base sm:text-lg font-extrabold text-white mt-1"><i class="fa-solid fa-laptop-code text-rexift-gold mr-1.5"></i>Java & Bedrock</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-rexift-card/70 border border-white/5">
+                            <p class="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Versi</p>
+                            <p class="text-base sm:text-lg font-extrabold text-white mt-1"><i class="fa-solid fa-cubes text-emerald-400 mr-1.5"></i>1.8.x — 1.21.x</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-rexift-card/70 border border-white/5">
+                            <p class="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Mode Utama</p>
+                            <p class="text-base sm:text-lg font-extrabold text-white mt-1"><i class="fa-solid fa-khanda text-red-400 mr-1.5"></i>Survival & PvP</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-rexift-card/70 border border-white/5">
+                            <p class="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Owner</p>
+                            <p class="text-base sm:text-lg font-extrabold text-rexift-gold mt-1"><i class="fa-solid fa-crown mr-1.5"></i>Zoqiev</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mode Permainan -->
+            <div class="py-16 sm:py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-rexift-gold font-bold text-xs uppercase tracking-widest">Dunia Petualangan</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mt-2">Mode Permainan Unggulan</h2>
+                        <div class="w-24 h-1 bg-gradient-to-r from-rexift-red via-rexift-gold to-rexift-red mx-auto mt-4 rounded-full"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-rexift-card border border-white/10 hover:border-rexift-gold/50 rounded-2xl p-6 transition-all hover:-translate-y-1 group">
+                            <div class="w-12 h-12 rounded-xl bg-rexift-gold/10 border border-rexift-gold/30 flex items-center justify-center text-rexift-gold mb-5 group-hover:bg-rexift-gold group-hover:text-rexift-black transition-colors"><i class="fa-solid fa-compass text-xl"></i></div>
+                            <h3 class="text-lg font-bold text-white mb-2">Survival Economy</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">Jelajahi dunia luas dengan Land Claim anti-griefing, Player Shop, Jobs, dan Auction House.</p>
+                        </div>
+                        <div class="bg-rexift-card border border-white/10 hover:border-rexift-gold/50 rounded-2xl p-6 transition-all hover:-translate-y-1 group">
+                            <div class="w-12 h-12 rounded-xl bg-rexift-red/20 border border-rexift-red/40 flex items-center justify-center text-red-400 mb-5 group-hover:bg-rexift-red group-hover:text-white transition-colors"><i class="fa-solid fa-khanda text-xl"></i></div>
+                            <h3 class="text-lg font-bold text-white mb-2">PvP Arena & Duels</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">Tantang pemain lain dalam duel 1v1 atau pertarungan bebas di Arena PvP.</p>
+                        </div>
+                        <div class="bg-rexift-card border border-white/10 hover:border-rexift-gold/50 rounded-2xl p-6 transition-all hover:-translate-y-1 group">
+                            <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-5 group-hover:bg-purple-600 group-hover:text-white transition-colors"><i class="fa-solid fa-dragon text-xl"></i></div>
+                            <h3 class="text-lg font-bold text-white mb-2">Boss Raid & Dungeons</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">Kumpulkan party terbaik, kalahkan Custom Boss, dapatkan loot legendaris.</p>
+                        </div>
+                        <div class="bg-rexift-card border border-white/10 hover:border-rexift-gold/50 rounded-2xl p-6 transition-all hover:-translate-y-1 group">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-5 group-hover:bg-emerald-600 group-hover:text-white transition-colors"><i class="fa-solid fa-flag text-xl"></i></div>
+                            <h3 class="text-lg font-bold text-white mb-2">Clan Wars</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">Dirikan klan, bangun markas, ikuti turnamen perang klan mingguan berhadiah.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vote -->
+            <div class="bg-rexift-dark border-t border-white/5 py-16 sm:py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-7 bg-rexift-card border border-rexift-gold/30 rounded-3xl p-6 sm:p-8 shadow-xl">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-rexift-gold">Dukung Server</span>
+                                    <h3 class="font-display font-bold text-2xl text-white mt-1">Vote Harian The Rexift</h3>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="vote-streak-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold"><i class="fa-solid fa-fire mr-1"></i> Streak: 0 Hari</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-400 mb-5">Tandai slot vote harian untuk dapat <span class="text-white font-semibold">Vote Crate Key</span>, <span class="text-emerald-400 font-semibold">$500</span>, dan <span class="text-rexift-gold font-semibold">+100 Claim Blocks</span>!</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                                <button id="vote-slot-0" onclick="claimVoteSlot(0, 'Vote Link #1', '1x Vote Key + $500')" class="p-4 rounded-2xl bg-rexift-black/80 hover:bg-rexift-navy border border-white/10 hover:border-rexift-gold/50 transition-all flex items-center justify-between group text-left">
+                                    <div><p class="font-bold text-white text-sm group-hover:text-rexift-gold">Vote Link #1</p><p class="text-xs text-gray-400">1x Vote Key + $500</p></div>
+                                    <span id="vote-status-0" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/5 text-gray-300">Vote</span>
+                                </button>
+                                <button id="vote-slot-1" onclick="claimVoteSlot(1, 'Vote Link #2', '1x Vote Key + $500')" class="p-4 rounded-2xl bg-rexift-black/80 hover:bg-rexift-navy border border-white/10 hover:border-rexift-gold/50 transition-all flex items-center justify-between group text-left">
+                                    <div><p class="font-bold text-white text-sm group-hover:text-rexift-gold">Vote Link #2</p><p class="text-xs text-gray-400">1x Vote Key + $500</p></div>
+                                    <span id="vote-status-1" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/5 text-gray-300">Vote</span>
+                                </button>
+                                <button id="vote-slot-2" onclick="claimVoteSlot(2, 'Vote Link #3', '1x Vote Key + 100 Claim')" class="p-4 rounded-2xl bg-rexift-black/80 hover:bg-rexift-navy border border-white/10 hover:border-rexift-gold/50 transition-all flex items-center justify-between group text-left">
+                                    <div><p class="font-bold text-white text-sm group-hover:text-rexift-gold">Vote Link #3</p><p class="text-xs text-gray-400">1x Vote Key + 100 Claim</p></div>
+                                    <span id="vote-status-2" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/5 text-gray-300">Vote</span>
+                                </button>
+                                <button id="vote-slot-3" onclick="claimVoteSlot(3, 'Vote Link #4', '1x Vote Key + XP Bottle')" class="p-4 rounded-2xl bg-rexift-black/80 hover:bg-rexift-navy border border-white/10 hover:border-rexift-gold/50 transition-all flex items-center justify-between group text-left">
+                                    <div><p class="font-bold text-white text-sm group-hover:text-rexift-gold">Vote Link #4</p><p class="text-xs text-gray-400">1x Vote Key + XP</p></div>
+                                    <span id="vote-status-3" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/5 text-gray-300">Vote</span>
+                                </button>
+                            </div>
+                            <div class="bg-rexift-navy/70 border border-rexift-gold/20 rounded-xl p-3.5 flex items-center justify-between gap-3 text-xs text-gray-300">
+                                <div class="flex items-center gap-2.5"><i class="fa-solid fa-terminal text-rexift-gold text-sm shrink-0"></i><span>Ketik <code class="bg-black px-1.5 py-0.5 rounded text-rexift-gold font-mono">/vote</code> di game!</span></div>
+                                <button onclick="copyCommand('/vote')" class="px-3 py-1.5 rounded-lg bg-rexift-gold/20 hover:bg-rexift-gold text-rexift-gold hover:text-rexift-black font-bold">Salin /vote</button>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 bg-rexift-card border border-white/10 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-red-400">Berita & Pembaruan</span>
+                                <h3 class="font-display font-bold text-2xl text-white mt-1 mb-6">Timeline Update</h3>
+                                <div class="space-y-5 border-l-2 border-rexift-gold/40 pl-4 ml-1">
+                                    <div class="relative"><span class="w-3 h-3 rounded-full bg-rexift-gold absolute -left-[23px] top-1.5 ring-4 ring-rexift-card"></span><span class="text-[11px] font-bold text-rexift-gold uppercase">Season 1</span><h4 class="font-bold text-white text-sm mt-0.5">Grand Opening!</h4><p class="text-xs text-gray-400 mt-1">Starter kit gratis via <code class="text-gray-200">/kit starter</code>.</p></div>
+                                    <div class="relative"><span class="w-3 h-3 rounded-full bg-emerald-400 absolute -left-[23px] top-1.5 ring-4 ring-rexift-card"></span><span class="text-[11px] font-bold text-emerald-400 uppercase">Crossplay</span><h4 class="font-bold text-white text-sm mt-0.5">Java & Bedrock 1.21+</h4><p class="text-xs text-gray-400 mt-1">PC & HP main bareng tanpa kendala.</p></div>
+                                    <div class="relative"><span class="w-3 h-3 rounded-full bg-red-400 absolute -left-[23px] top-1.5 ring-4 ring-rexift-card"></span><span class="text-[11px] font-bold text-red-400 uppercase">Rank Store</span><h4 class="font-bold text-white text-sm mt-0.5">Checkout Otomatis</h4><p class="text-xs text-gray-400 mt-1">Order via sistem otomatis, aktivasi 1–5 menit.</p></div>
+                                </div>
+                            </div>
+                            <button onclick="navigateTo('store')" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-rexift-gold/20 to-amber-500/10 hover:from-rexift-gold hover:to-amber-500 border border-rexift-gold/40 text-rexift-gold hover:text-rexift-black text-xs font-extrabold transition-all">Buka Katalog Rank →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ PAGE STORE ============ -->
+        <section id="page-store" class="page-section hidden py-12 sm:py-16 animate-fade-in">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-10">
+                    <span class="px-3.5 py-1.5 rounded-full bg-rexift-gold/15 border border-rexift-gold/35 text-rexift-gold text-xs font-bold uppercase">Official Store</span>
+                    <h1 class="font-display font-black text-3xl sm:text-5xl text-white mt-4 mb-3">Rank & Bundle Store</h1>
+                    <p class="text-gray-400 text-sm sm:text-base">Dukung perkembangan <span class="text-rexift-gold font-semibold">The Rexift</span> dengan membeli Rank permanen, Crate Keys, atau Claim Blocks.</p>
+                </div>
+
+                <div id="rank-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-14"></div>
+
+                <div class="mb-16">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                        <div><span class="text-xs font-bold uppercase tracking-wider text-rexift-gold">Item Tambahan</span><h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Crate Keys & Bundles</h2></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="bg-rexift-card border border-white/10 hover:border-amber-400/50 rounded-2xl p-5 flex flex-col justify-between transition-all">
+                            <div><div class="flex items-center justify-between mb-3"><span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-[11px] font-bold">CRATE KEY</span><i class="fa-solid fa-key text-amber-400"></i></div><h3 class="font-bold text-white text-base">3x Mythic Crate Key</h3><p class="text-xs text-gray-400 mt-1 mb-4">Custom Enchant langka, Elytra, Netherite Gear.</p></div>
+                            <div class="flex items-center justify-between pt-3 border-t border-white/10"><span class="font-extrabold text-rexift-gold text-base">Rp 10.000</span><button onclick="openRankModal('3x Mythic Crate Key','Rp 10.000','Sekali Kirim','Bundle & Keys')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-rexift-gold text-rexift-gold hover:text-rexift-black text-xs font-extrabold">Beli</button></div>
+                        </div>
+                        <div class="bg-rexift-card border border-white/10 hover:border-purple-400/50 rounded-2xl p-5 flex flex-col justify-between transition-all">
+                            <div><div class="flex items-center justify-between mb-3"><span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-400 text-[11px] font-bold">MEGA KEY</span><i class="fa-solid fa-box-open text-purple-400"></i></div><h3 class="font-bold text-white text-base">10x Supreme Key</h3><p class="text-xs text-gray-400 mt-1 mb-4">Spawner, Beacon, & Voucher Rank.</p></div>
+                            <div class="flex items-center justify-between pt-3 border-t border-white/10"><span class="font-extrabold text-purple-300 text-base">Rp 25.000</span><button onclick="openRankModal('10x Rexift Supreme Key','Rp 25.000','Sekali Kirim','Bundle & Keys')" class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500 text-purple-300 hover:text-white text-xs font-extrabold">Beli</button></div>
+                        </div>
+                        <div class="bg-rexift-card border border-white/10 hover:border-emerald-400/50 rounded-2xl p-5 flex flex-col justify-between transition-all">
+                            <div><div class="flex items-center justify-between mb-3"><span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">CLAIM</span><i class="fa-solid fa-map-location-dot text-emerald-400"></i></div><h3 class="font-bold text-white text-base">+25.000 Claim Blocks</h3><p class="text-xs text-gray-400 mt-1 mb-4">Perluas wilayah clan dari griefing.</p></div>
+                            <div class="flex items-center justify-between pt-3 border-t border-white/10"><span class="font-extrabold text-emerald-400 text-base">Rp 15.000</span><button onclick="openRankModal('+25.000 Claim Blocks','Rp 15.000','Permanen','Bundle & Keys')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-white text-xs font-extrabold">Beli</button></div>
+                        </div>
+                        <div class="bg-rexift-card border border-white/10 hover:border-sky-400/50 rounded-2xl p-5 flex flex-col justify-between transition-all">
+                            <div><div class="flex items-center justify-between mb-3"><span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 text-[11px] font-bold">ECONOMY</span><i class="fa-solid fa-coins text-sky-400"></i></div><h3 class="font-bold text-white text-base">$250.000 In-Game</h3><p class="text-xs text-gray-400 mt-1 mb-4">Modal belanja Auction House.</p></div>
+                            <div class="flex items-center justify-between pt-3 border-t border-white/10"><span class="font-extrabold text-sky-300 text-base">Rp 20.000</span><button onclick="openRankModal('$250.000 In-Game Money','Rp 20.000','Sekali Kirim','Bundle & Keys')" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-white text-xs font-extrabold">Beli</button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-16">
+                    <div class="text-center mb-6"><h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Perbandingan Fitur Rank</h2><p class="text-xs sm:text-sm text-gray-400 mt-1">Bandingkan benefit setiap tier.</p></div>
+                    <div class="bg-rexift-card border border-white/10 rounded-3xl overflow-hidden shadow-xl">
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse min-w-[640px]">
+                                <thead><tr class="bg-rexift-black/90 border-b border-white/10 text-xs uppercase tracking-wider"><th class="py-4 px-5 text-gray-400 font-bold">Fitur</th><th class="py-4 px-4 text-center text-emerald-400 font-extrabold">VIP</th><th class="py-4 px-4 text-center text-sky-400 font-extrabold">MVP</th><th class="py-4 px-4 text-center text-red-400 font-extrabold">ELITE</th><th class="py-4 px-4 text-center text-rexift-gold font-extrabold">REXIFT</th></tr></thead>
+                                <tbody class="divide-y divide-white/5 text-xs sm:text-sm">
+                                    <tr><td class="py-3.5 px-5 font-medium text-gray-200">Max <code class="text-rexift-gold">/sethome</code></td><td class="py-3.5 px-4 text-center text-gray-300">3</td><td class="py-3.5 px-4 text-center text-gray-300">5</td><td class="py-3.5 px-4 text-center text-gray-300">10</td><td class="py-3.5 px-4 text-center font-bold text-rexift-gold">Unlimited</td></tr>
+                                    <tr><td class="py-3.5 px-5 font-medium text-gray-200">Bonus Claim</td><td class="py-3.5 px-4 text-center text-gray-300">+2.500</td><td class="py-3.5 px-4 text-center text-gray-300">+7.500</td><td class="py-3.5 px-4 text-center text-gray-300">+15.000</td><td class="py-3.5 px-4 text-center font-bold text-rexift-gold">+40.000</td></tr>
+                                    <tr><td class="py-3.5 px-5 font-medium text-gray-200"><code class="text-gray-300">/workbench</code> & <code class="text-gray-300">/hat</code></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td></tr>
+                                    <tr><td class="py-3.5 px-5 font-medium text-gray-200"><code class="text-gray-300">/enderchest</code></td><td class="py-3.5 px-4 text-center text-gray-600"><i class="fa-solid fa-xmark"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td></tr>
+                                    <tr><td class="py-3.5 px-5 font-medium text-gray-200"><code class="text-gray-300">/heal</code> & <code class="text-gray-300">/feed</code></td><td class="py-3.5 px-4 text-center text-gray-600"><i class="fa-solid fa-xmark"></i></td><td class="py-3.5 px-4 text-center text-gray-600"><i class="fa-solid fa-xmark"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td><td class="py-3.5 px-4 text-center text-emerald-400"><i class="fa-solid fa-check"></i></td></tr>
+                                    <tr><td class="py-3.5 px-5 font-medium text-gray-200"><code class="text-rexift-gold">/fly</code> & <code class="text-gray-300">/repair</code></td><td class="py-3.5 px-4 text-center text-gray-600"><i class="fa-solid fa-xmark"></i></td><td class="py-3.5 px-4 text-center text-gray-600"><i class="fa-solid fa-xmark"></i></td><td class="py-3.5 px-4 text-center text-gray-600"><i class="fa-solid fa-xmark"></i></td><td class="py-3.5 px-4 text-center text-rexift-gold"><i class="fa-solid fa-crown"></i> Eksklusif</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-rexift-card border border-white/10 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div><span class="text-xs font-bold uppercase tracking-wider text-rexift-gold">Riwayat Transaksi</span><h3 class="font-display font-bold text-xl sm:text-2xl text-white mt-0.5">Riwayat Pesanan</h3></div>
+                        <button onclick="clearOrderHistory()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rexift-red/20 text-gray-400 hover:text-red-400 text-xs font-semibold"><i class="fa-solid fa-trash-can mr-1"></i> Bersihkan</button>
+                    </div>
+                    <div id="order-history-list" class="space-y-3"><p class="text-xs sm:text-sm text-gray-400">Belum ada pesanan tercatat.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ PAGE GUIDE ============ -->
+        <section id="page-guide" class="page-section hidden py-12 sm:py-16 animate-fade-in">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="px-3.5 py-1.5 rounded-full bg-rexift-gold/15 border border-rexift-gold/35 text-rexift-gold text-xs font-bold uppercase tracking-wider">Panduan & Aturan</span>
+                    <h1 class="font-display font-black text-3xl sm:text-5xl text-white mt-4 mb-3">Panduan & Rules Server</h1>
+                    <p class="text-gray-400 text-sm sm:text-base">Pelajari cara bergabung, perintah penting, dan aturan resmi server.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
+                    <div class="bg-rexift-card border border-rexift-gold/30 rounded-3xl p-6 sm:p-8 shadow-xl">
+                        <div class="flex items-center justify-between mb-4"><span class="px-3 py-1 rounded-lg bg-rexift-gold/20 text-rexift-gold text-xs font-extrabold uppercase">Java Edition (PC)</span><i class="fa-solid fa-desktop text-2xl text-rexift-gold/70"></i></div>
+                        <h2 class="text-xl font-bold text-white mb-3">Minecraft Java / TLauncher</h2>
+                        <ol class="space-y-2.5 text-sm text-gray-300 list-decimal list-inside">
+                            <li>Gunakan versi <span class="text-white font-semibold">1.20.4 – 1.21+</span>.</li>
+                            <li>Multiplayer → Add Server.</li>
+                            <li>Server Name: <span class="text-rexift-gold font-semibold">The Rexift</span>.</li>
+                            <li>Address: <code class="bg-black px-2 py-0.5 rounded text-rexift-gold font-mono">rexift-x.mcsh.gg</code></li>
+                            <li>Ketik <code class="text-emerald-400 font-mono">/register &lt;password&gt; &lt;password&gt;</code>.</li>
+                        </ol>
+                    </div>
+                    <div class="bg-rexift-card border border-rexift-red/40 rounded-3xl p-6 sm:p-8 shadow-xl">
+                        <div class="flex items-center justify-between mb-4"><span class="px-3 py-1 rounded-lg bg-rexift-red/20 text-red-400 text-xs font-extrabold uppercase">Bedrock / MCPE</span><i class="fa-solid fa-mobile-screen-button text-2xl text-red-400/70"></i></div>
+                        <h2 class="text-xl font-bold text-white mb-3">Minecraft HP</h2>
+                        <ol class="space-y-2.5 text-sm text-gray-300 list-decimal list-inside">
+                            <li>Buka Minecraft Bedrock terbaru.</li>
+                            <li>Play → Servers → Add Server.</li>
+                            <li>Server Name: <span class="text-rexift-gold font-semibold">The Rexift</span>.</li>
+                            <li>Address: <code class="bg-black px-2 py-0.5 rounded text-rexift-gold font-mono">rexift-x.mcsh.gg</code> | Port: <code class="bg-black px-2 py-0.5 rounded text-white font-mono">19132</code></li>
+                            <li>Save → main!</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="mb-14">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                        <h2 class="font-display font-bold text-2xl text-white flex items-center gap-2.5"><i class="fa-solid fa-terminal text-rexift-gold"></i> Perintah Penting</h2>
+                        <span class="text-xs text-gray-400">Klik untuk salin</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <button onclick="copyCommand('/claim')" class="p-4 rounded-2xl bg-rexift-card hover:bg-rexift-cardHover border border-white/10 hover:border-rexift-gold/40 text-left transition-all flex items-start justify-between gap-3 group"><div><code class="text-sm font-mono font-bold text-rexift-gold">/claim</code><p class="text-xs text-gray-400 mt-1">Lindungi bangunan & chest.</p></div><i class="fa-regular fa-copy text-gray-500 group-hover:text-rexift-gold mt-1"></i></button>
+                        <button onclick="copyCommand('/ah')" class="p-4 rounded-2xl bg-rexift-card hover:bg-rexift-cardHover border border-white/10 hover:border-rexift-gold/40 text-left transition-all flex items-start justify-between gap-3 group"><div><code class="text-sm font-mono font-bold text-emerald-400">/ah</code><p class="text-xs text-gray-400 mt-1">Auction House jual-beli item.</p></div><i class="fa-regular fa-copy text-gray-500 group-hover:text-rexift-gold mt-1"></i></button>
+                        <button onclick="copyCommand('/jobs browse')" class="p-4 rounded-2xl bg-rexift-card hover:bg-rexift-cardHover border border-white/10 hover:border-rexift-gold/40 text-left transition-all flex items-start justify-between gap-3 group"><div><code class="text-sm font-mono font-bold text-sky-400">/jobs browse</code><p class="text-xs text-gray-400 mt-1">Pilih profesi (Miner, Hunter, dll).</p></div><i class="fa-regular fa-copy text-gray-500 group-hover:text-rexift-gold mt-1"></i></button>
+                        <button onclick="copyCommand('/vote')" class="p-4 rounded-2xl bg-rexift-card hover:bg-rexift-cardHover border border-white/10 hover:border-rexift-gold/40 text-left transition-all flex items-start justify-between gap-3 group"><div><code class="text-sm font-mono font-bold text-amber-400">/vote</code><p class="text-xs text-gray-400 mt-1">Klaim Vote Key harian.</p></div><i class="fa-regular fa-copy text-gray-500 group-hover:text-rexift-gold mt-1"></i></button>
+                        <button onclick="copyCommand('/kit starter')" class="p-4 rounded-2xl bg-rexift-card hover:bg-rexift-cardHover border border-white/10 hover:border-rexift-gold/40 text-left transition-all flex items-start justify-between gap-3 group"><div><code class="text-sm font-mono font-bold text-purple-400">/kit starter</code><p class="text-xs text-gray-400 mt-1">Perlengkapan awal gratis.</p></div><i class="fa-regular fa-copy text-gray-500 group-hover:text-rexift-gold mt-1"></i></button>
+                        <button onclick="copyCommand('/tpa <nama>')" class="p-4 rounded-2xl bg-rexift-card hover:bg-rexift-cardHover border border-white/10 hover:border-rexift-gold/40 text-left transition-all flex items-start justify-between gap-3 group"><div><code class="text-sm font-mono font-bold text-red-400">/tpa &lt;nama&gt;</code><p class="text-xs text-gray-400 mt-1">Teleport ke teman.</p></div><i class="fa-regular fa-copy text-gray-500 group-hover:text-rexift-gold mt-1"></i></button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-7">
+                        <h2 class="font-display font-bold text-2xl text-white mb-5 flex items-center gap-2.5"><i class="fa-solid fa-gavel text-rexift-red"></i> Peraturan Resmi</h2>
+                        <div class="bg-rexift-card border border-rexift-red/30 rounded-2xl divide-y divide-white/10 overflow-hidden shadow-xl">
+                            <div class="p-5 flex items-start gap-4"><span class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 font-bold text-xs shrink-0 mt-0.5">PASAL 1</span><div><h4 class="font-bold text-white text-sm">Anti-Cheat & Modifikasi Ilegal</h4><p class="text-xs text-gray-400 mt-1">Dilarang X-Ray, KillAura, Fly Hack, Reach, AutoClicker, bug abuse. <span class="text-red-400 font-semibold">Sanksi: Ban Permanen.</span></p></div></div>
+                            <div class="p-5 flex items-start gap-4"><span class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 font-bold text-xs shrink-0 mt-0.5">PASAL 2</span><div><h4 class="font-bold text-white text-sm">Larangan Griefing & TP-Trap</h4><p class="text-xs text-gray-400 mt-1">Dilarang merusak area klaim atau trap via TP. <span class="text-amber-400 font-semibold">Sanksi: Temp-Ban + Rollback.</span></p></div></div>
+                            <div class="p-5 flex items-start gap-4"><span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-bold text-xs shrink-0 mt-0.5">PASAL 3</span><div><h4 class="font-bold text-white text-sm">Etika Chat & SARA</h4><p class="text-xs text-gray-400 mt-1">Dilarang toxic, SARA, spam, promosi server lain. <span class="text-amber-400 font-semibold">Sanksi: Mute hingga Ban.</span></p></div></div>
+                            <div class="p-5 flex items-start gap-4"><span class="px-2.5 py-1 rounded-lg bg-rexift-gold/15 text-rexift-gold font-bold text-xs shrink-0 mt-0.5">PASAL 4</span><div><h4 class="font-bold text-white text-sm">Lag Machine</h4><p class="text-xs text-gray-400 mt-1">Dilarang redstone clock cepat atau farm mob ekstrem.</p></div></div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5">
+                        <h2 class="font-display font-bold text-2xl text-white mb-5 flex items-center gap-2.5"><i class="fa-solid fa-circle-question text-rexift-gold"></i> FAQ</h2>
+                        <div class="space-y-3">
+                            <div class="bg-rexift-card border border-white/10 rounded-2xl overflow-hidden">
+                                <button onclick="toggleFaq(1)" class="w-full p-4 text-left font-bold text-sm text-white flex items-center justify-between hover:bg-white/[0.02]"><span>Cara klaim lahan?</span><i id="faq-icon-1" class="fa-solid fa-chevron-down text-rexift-gold transition-transform"></i></button>
+                                <div id="faq-ans-1" class="hidden px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">Pegang <span class="text-rexift-gold font-semibold">Golden Shovel</span>, klik kanan sudut pertama, jalan diagonal minimal 10x10 blok, klik kanan sudut berlawanan.</div>
+                            </div>
+                            <div class="bg-rexift-card border border-white/10 rounded-2xl overflow-hidden">
+                                <button onclick="toggleFaq(2)" class="w-full p-4 text-left font-bold text-sm text-white flex items-center justify-between hover:bg-white/[0.02]"><span>Lupa password akun?</span><i id="faq-icon-2" class="fa-solid fa-chevron-down text-rexift-gold transition-transform"></i></button>
+                                <div id="faq-ans-2" class="hidden px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">Buat Ticket di Discord resmi dengan bukti screenshot kepemilikan akun.</div>
+                            </div>
+                            <div class="bg-rexift-card border border-white/10 rounded-2xl overflow-hidden">
+                                <button onclick="toggleFaq(3)" class="w-full p-4 text-left font-bold text-sm text-white flex items-center justify-between hover:bg-white/[0.02]"><span>Akun Cracked bisa masuk?</span><i id="faq-icon-3" class="fa-solid fa-chevron-down text-rexift-gold transition-transform"></i></button>
+                                <div id="faq-ans-3" class="hidden px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">Ya! Mendukung Premium, Non-Premium (Cracked/TLauncher), dan Bedrock.</div>
+                            </div>
+                            <div class="bg-rexift-card border border-white/10 rounded-2xl overflow-hidden">
+                                <button onclick="toggleFaq(4)" class="w-full p-4 text-left font-bold text-sm text-white flex items-center justify-between hover:bg-white/[0.02]"><span>Berapa lama aktivasi rank?</span><i id="faq-icon-4" class="fa-solid fa-chevron-down text-rexift-gold transition-transform"></i></button>
+                                <div id="faq-ans-4" class="hidden px-4 pb-4 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-3">Setelah order diterima admin via Discord, rank diaktifkan dalam 1–5 menit.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ PAGE COMMUNITY ============ -->
+        <section id="page-community" class="page-section hidden py-12 sm:py-16 animate-fade-in">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-14">
+                    <span class="px-3.5 py-1.5 rounded-full bg-rexift-red/20 border border-rexift-red/40 text-red-400 text-xs font-bold uppercase tracking-wider">Kepemimpinan & Komunitas</span>
+                    <h1 class="font-display font-black text-3xl sm:text-5xl text-white mt-4 mb-3">Tim & Komunitas</h1>
+                    <p class="text-gray-400 text-sm sm:text-base">Kenali Founder, bergabung ke komunitas resmi, atau kirim laporan langsung.</p>
+                </div>
+
+                <div class="max-w-4xl mx-auto mb-16">
+                    <div class="bg-gradient-to-br from-rexift-card via-rexift-navy to-rexift-card border-2 border-rexift-gold/55 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-48 h-48 bg-rexift-gold/10 rounded-bl-full pointer-events-none"></div>
+                        <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                            <div class="relative shrink-0">
+                                <div class="w-48 h-60 sm:w-56 sm:h-68 rounded-2xl overflow-hidden border-2 border-rexift-gold shadow-xl bg-rexift-black">
+                                    <img id="owner-photo" src="https://i.ibb.co.com/4n7mNXfP/download-3.jpg" alt="Owner Zoqiev" class="w-full h-full object-cover object-top">
+                                </div>
+                                <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-rexift-red border border-red-400/50 text-white text-xs font-extrabold uppercase shadow-lg whitespace-nowrap"><i class="fa-solid fa-crown text-rexift-gold mr-1"></i> Founder & Owner</div>
+                            </div>
+                            <div class="text-center md:text-left flex-1">
+                                <div class="inline-flex items-center gap-2 text-rexift-gold text-xs font-bold uppercase tracking-widest mb-2"><i class="fa-solid fa-star"></i> Pimpinan Server</div>
+                                <h2 class="font-display font-black text-3xl sm:text-5xl text-white mb-3">Zoqiev</h2>
+                                <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-6">Pendiri sekaligus pengembang utama <span class="text-rexift-gold font-semibold">The Rexift</span>. Berkomitmen membangun ekosistem server yang adil, kompetitif, bebas lag, dan jadi rumah seluruh pemain.</p>
+                                <div class="flex flex-wrap justify-center md:justify-start gap-2 mb-7">
+                                    <span class="px-3 py-1 rounded-lg bg-black/50 border border-white/10 text-xs text-gray-300">Server Developer</span>
+                                    <span class="px-3 py-1 rounded-lg bg-black/50 border border-white/10 text-xs text-gray-300">Community Lead</span>
+                                    <span class="px-3 py-1 rounded-lg bg-black/50 border border-white/10 text-xs text-gray-300">Event Architect</span>
+                                </div>
+                                <a href="https://linktr.ee/zoqiev" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-xl bg-gradient-to-r from-rexift-gold to-amber-500 hover:from-yellow-300 hover:to-rexift-gold text-rexift-black font-extrabold text-sm transition-all shadow-lg"><i class="fa-solid fa-link"></i><span>Linktree Zoqiev</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-5xl mx-auto mb-16">
+                    <div class="text-center mb-8"><h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Struktur Tim Staff</h2><p class="text-gray-400 text-sm mt-1">Tim pengelola yang menjaga kenyamanan bermain.</p></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div class="bg-rexift-card border border-white/10 rounded-2xl p-6 text-center"><div class="w-12 h-12 rounded-xl bg-rexift-red/20 text-red-400 flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-user-shield text-xl"></i></div><h3 class="font-bold text-white text-base">Head Admin</h3><p class="text-xs text-gray-400 mt-1.5 mb-4">Menjaga ketertiban server & membantu kendala pemain.</p><span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">Open Recruitment</span></div>
+                        <div class="bg-rexift-card border border-white/10 rounded-2xl p-6 text-center"><div class="w-12 h-12 rounded-xl bg-rexift-gold/15 text-rexift-gold flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-hammer text-xl"></i></div><h3 class="font-bold text-white text-base">Builder Team</h3><p class="text-xs text-gray-400 mt-1.5 mb-4">Merancang lobi, arena PvP, dungeon boss, dekorasi event.</p><span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">Open Recruitment</span></div>
+                        <div class="bg-rexift-card border border-white/10 rounded-2xl p-6 text-center"><div class="w-12 h-12 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center mx-auto mb-3"><i class="fa-solid fa-headset text-xl"></i></div><h3 class="font-bold text-white text-base">Helper & Host</h3><p class="text-xs text-gray-400 mt-1.5 mb-4">Membimbing pemain baru & memandu event komunitas.</p><span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">Open Recruitment</span></div>
+                    </div>
+                </div>
+
+                <div class="max-w-5xl mx-auto mb-16">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-rexift-card border border-indigo-500/30 hover:border-indigo-400 rounded-3xl p-8 flex flex-col justify-between transition-all hover:-translate-y-1 shadow-xl">
+                            <div><div class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 mb-6"><i class="fa-brands fa-discord text-3xl"></i></div><h3 class="text-2xl font-bold text-white mb-2">Discord The Rexift</h3><p class="text-gray-400 text-sm leading-relaxed mb-6">Pusat komunitas: voice channel, ticket toko & bantuan, changelog update, giveaway rutin.</p></div>
+                            <a href="https://discord.gg/7hXDawN7HH" target="_blank" rel="noopener noreferrer" class="w-full py-4 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm text-center flex items-center justify-center gap-2"><i class="fa-brands fa-discord text-lg"></i><span>Gabung Discord</span></a>
+                        </div>
+                        <div class="bg-rexift-card border border-emerald-500/30 hover:border-emerald-400 rounded-3xl p-8 flex flex-col justify-between transition-all hover:-translate-y-1 shadow-xl">
+                            <div><div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-6"><i class="fa-brands fa-whatsapp text-3xl"></i></div><h3 class="text-2xl font-bold text-white mb-2">Komunitas WhatsApp</h3><p class="text-gray-400 text-sm leading-relaxed mb-6">Obrolan santai & info cepat di HP-mu. Cari teman satu klan atau diskusi harian.</p></div>
+                            <a href="https://chat.whatsapp.com/G3M33e2FMplLFz4A9CBftn" target="_blank" rel="noopener noreferrer" class="w-full py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm text-center flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp text-lg"></i><span>Gabung WhatsApp</span></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="max-w-3xl mx-auto bg-rexift-card border border-rexift-gold/35 rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                        <div><span class="text-xs font-bold uppercase tracking-wider text-rexift-gold">Pusat Bantuan</span><h3 class="font-display font-bold text-2xl text-white mt-1">Kirim Laporan / Saran</h3><p class="text-xs sm:text-sm text-gray-400 mt-1">Otomatis dikirim ke sistem.</p></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label for="support-user" class="block text-xs font-bold uppercase text-gray-300 mb-1.5">Username MC</label><input type="text" id="support-user" placeholder="Nama akun..." class="w-full px-4 py-3 rounded-xl bg-rexift-black border border-white/15 focus:border-rexift-gold text-white text-sm outline-none"></div>
+                            <div><label for="support-type" class="block text-xs font-bold uppercase text-gray-300 mb-1.5">Kategori</label><select id="support-type" class="w-full px-4 py-3 rounded-xl bg-rexift-black border border-white/15 focus:border-rexift-gold text-white text-sm outline-none"><option>Lapor Bug / Glitch</option><option>Lapor Pemain / Cheater</option><option>Saran Fitur Server</option><option>Pendaftaran Staff</option><option>Ban Appeal</option></select></div>
+                        </div>
+                        <div><label for="support-msg" class="block text-xs font-bold uppercase text-gray-300 mb-1.5">Detail Laporan</label><textarea id="support-msg" rows="3" placeholder="Jelaskan kronologi/bug/alasan..." class="w-full px-4 py-3 rounded-xl bg-rexift-black border border-white/15 focus:border-rexift-gold text-white text-sm outline-none"></textarea></div>
+                        <div class="pt-1">
+                            <button type="button" onclick="submitSupportForm()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rexift-gold to-amber-500 hover:from-yellow-300 hover:to-rexift-gold text-rexift-black font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-rexift-gold/25">
+                                <i class="fa-solid fa-paper-plane"></i> Kirim Laporan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-rexift-dark border-t border-rexift-gold/20 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                <div class="flex flex-col items-center md:items-start text-center md:text-left">
+                    <div class="flex items-center gap-3 mb-3">
+                        <img id="footer-logo" src="https://i.ibb.co.com/ZpynSKG1/IMG-20261105-WA0227.jpg" alt="Logo Footer" class="w-10 h-10 rounded-lg object-cover border border-rexift-gold/40">
+                        <span class="font-display font-black text-lg text-rexift-gold tracking-wider">THE REXIFT</span>
+                    </div>
+                    <p class="text-xs text-gray-400">IP: <span class="text-white font-mono font-semibold">rexift-x.mcsh.gg</span> • Port: <span class="text-white font-mono">19132</span><br>Owner: <a href="https://linktr.ee/zoqiev" target="_blank" rel="noopener noreferrer" class="text-rexift-gold hover:underline font-semibold">Zoqiev</a> • Admin WA: <span class="text-emerald-400 font-semibold">+62 857-4306-1027</span></p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-5 text-sm font-medium text-gray-400">
+                    <button onclick="navigateTo('home')" class="hover:text-rexift-gold">Beranda</button>
+                    <button onclick="navigateTo('store')" class="hover:text-rexift-gold">Rank Store</button>
+                    <button onclick="navigateTo('guide')" class="hover:text-rexift-gold">Panduan</button>
+                    <button onclick="navigateTo('community')" class="hover:text-rexift-gold">Komunitas</button>
+                </div>
+                <div class="flex justify-center md:justify-end gap-3">
+                    <a href="https://discord.gg/7hXDawN7HH" target="_blank" rel="noopener noreferrer" aria-label="Discord" class="w-10 h-10 rounded-xl bg-rexift-card border border-white/10 hover:border-indigo-400 hover:text-indigo-400 text-gray-300 flex items-center justify-center"><i class="fa-brands fa-discord"></i></a>
+                    <a href="https://chat.whatsapp.com/G3M33e2FMplLFz4A9CBftn" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-10 h-10 rounded-xl bg-rexift-card border border-white/10 hover:border-emerald-400 hover:text-emerald-400 text-gray-300 flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a href="https://linktr.ee/zoqiev" target="_blank" rel="noopener noreferrer" aria-label="Linktree" class="w-10 h-10 rounded-xl bg-rexift-card border border-white/10 hover:border-rexift-gold hover:text-rexift-gold text-gray-300 flex items-center justify-center"><i class="fa-solid fa-link"></i></a>
+                </div>
+            </div>
+            <div class="border-t border-white/5 mt-8 pt-6 text-center text-xs text-gray-500">
+                <p>&copy; 2026 <span class="text-gray-300 font-semibold">The Rexift Network</span>. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
